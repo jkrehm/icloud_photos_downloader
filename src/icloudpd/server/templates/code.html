@@ -8,12 +8,20 @@
             </li>
         </ul>
         {% endif %}
+        {% if resent %}
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <div>A new code was requested; it should appear on your trusted Apple devices shortly</div>
+            </li>
+        </ul>
+        {% endif %}
         <div class="col-12 mb-3">
           <label for="code" class="form-label">Two-Factor code for {{ current_user if current_user else 'iCloud account' }}</label>
           <input type="text" class="form-control" id="code" name="code" placeholder="Enter Two-Factor Code">
         </div>
-        <div class="col-12">
+        <div class="col-12 d-flex gap-2">
             <button type="submit" class="btn btn-primary">Submit</button>
+            <button type="button" hx-post="/resend" hx-target="closest form" class="btn btn-secondary">Get new code</button>
         </div>
     </fieldset>
 </form>

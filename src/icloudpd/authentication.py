@@ -318,6 +318,10 @@ def request_2fa_web(
     while True:
         status = status_exchange.get_status()
         if status == Status.NEED_MFA:
+            if status_exchange.take_mfa_resend_request():
+                logger.info("Requesting a new two-factor authentication code")
+                if not icloud.trigger_push_notification():
+                    logger.warning("Failed to request a new two-factor authentication code")
             time.sleep(1)
             continue
         else:
@@ -332,8 +336,7 @@ def request_2fa_web(
 
             if not icloud.validate_2fa_code(code):
                 if status_exchange.set_error("Failed to verify two-factor authentication code"):
-                    # that will loop forever
-                    # TODO give user an option to restart auth in case they missed code
+                    # wait for another code; the web UI can ask for a new one
                     continue
                 else:
                     raise PyiCloudFailedMFAException("Failed to chage status of invalid code")

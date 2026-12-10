@@ -5,7 +5,7 @@
 
 `icloudpd` can start an internal web server and accept input from a browser instead of the console. In the browser you can:
 - enter the iCloud password;
-- enter the two-factor authentication (2FA) code;
+- enter the two-factor authentication (2FA) code, or ask for a new one with "Get new code" when the first one was missed or expired;
 - see the status and download progress, and the settings in use;
 - cancel the current download run, or, with [`--watch-with-interval`](watch-with-interval-parameter), skip the wait and start the next run now (Resume).
 

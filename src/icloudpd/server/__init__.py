@@ -117,6 +117,20 @@ def create_app(logger: Logger, _status_exchange: StatusExchange) -> Flask:
             400,
         )  # incorrect code
 
+    @app.route("/resend", methods=["POST"])
+    def resend_code() -> Response | str:
+        _current_user = _status_exchange.get_current_user()
+        if _status_exchange.request_mfa_resend():
+            return render_template("code.html", resent=True, current_user=_current_user)
+        return make_response(
+            render_template(
+                "auth_error.html",
+                type="request for a new Two-Factor Code",
+                current_user=_current_user,
+            ),
+            400,
+        )  # not waiting for a code
+
     @app.route("/password", methods=["POST"])
     def set_password() -> Response | str:
         _current_user = _status_exchange.get_current_user()

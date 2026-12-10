@@ -25,6 +25,7 @@ class StatusExchange:
         self._status = Status.NO_INPUT_NEEDED
         self._payload: str | None = None
         self._error: str | None = None
+        self._mfa_resend_requested = False
         self._global_config: GlobalConfig | None = None
         self._user_configs: Sequence[UserConfig] = []
         self._current_user: str | None = None
@@ -52,7 +53,23 @@ class StatusExchange:
                 Status.SUPPLIED_MFA if self._status == Status.NEED_MFA else Status.SUPPLIED_PASSWORD
             )
             self._error = None
+            self._mfa_resend_requested = False
             return True
+
+    def request_mfa_resend(self) -> bool:
+        with self.lock:
+            if self._status != Status.NEED_MFA:
+                return False
+
+            self._mfa_resend_requested = True
+            self._error = None
+            return True
+
+    def take_mfa_resend_request(self) -> bool:
+        with self.lock:
+            requested = self._mfa_resend_requested
+            self._mfa_resend_requested = False
+            return requested
 
     def get_payload(self) -> str | None:
         with self.lock:
